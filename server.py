@@ -419,7 +419,7 @@ def _do_auto_load(model_id: str):
 
         MODEL_ID = model_id
         MODEL_PATH = model_path
-        tokenizer = AutoTokenizer.from_pretrained(model_path)
+        tokenizer = load_tokenizer(model_path)
 
         backend_start_time = time.time()
         is_switching = False
@@ -427,6 +427,14 @@ def _do_auto_load(model_id: str):
     except Exception as e:
         logger.exception("Auto-load failed")
         exit_failed(str(e))
+
+
+def load_tokenizer(path):
+    """The model's tokenizer for this server's own use. A model whose catalog
+    server_args include --trust-remote-code ships its tokenizer as code, which
+    is run here as vLLM runs it."""
+    extra = json.loads(os.environ.get("SERVER_ARGS") or "[]")
+    return AutoTokenizer.from_pretrained(path, trust_remote_code="--trust-remote-code" in extra)
 
 
 @app.on_event("startup")
@@ -555,7 +563,7 @@ async def admin_switch_model(request: Request):
                     os.environ["MODEL_PATH"] = previous_path
                     proc = start_backend(previous_path, previous_model)
                     if wait_for_backend(proc, timeout=600):
-                        tokenizer = AutoTokenizer.from_pretrained(previous_path)
+                        tokenizer = load_tokenizer(previous_path)
                         logger.info(f"Rollback to {previous_model} succeeded")
                     else:
                         rollback_error = f"{previous_model} did not become healthy again"
@@ -577,7 +585,7 @@ async def admin_switch_model(request: Request):
             })
 
         logger.info("Reloading tokenizer...")
-        tokenizer = AutoTokenizer.from_pretrained(new_model_path)
+        tokenizer = load_tokenizer(new_model_path)
 
         backend_start_time = time.time()
         is_switching = False
