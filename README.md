@@ -75,10 +75,10 @@ Templates page refuses it. The install deploys it with no pods
 creates a pod on a node when a model is loaded there. It is not installed on
 its own.
 
-The image builds on the platform's `vllm-base` image. On arm64 that image
-installs vLLM from a
-[tk-vllm-wheels](https://github.com/thinkube/tk-vllm-wheels) release; on
-amd64 it installs the `vllm` package.
+The image builds on the platform's `vllm-base` image: plain Ubuntu, with
+PyTorch and the CUDA libraries from PyPI and vLLM from a
+[tk-vllm-wheels](https://github.com/thinkube/tk-vllm-wheels) release on both
+architectures.
 
 ## Working on it
 

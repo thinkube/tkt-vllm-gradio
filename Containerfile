@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 ARG CONTAINER_REGISTRY
-FROM ${CONTAINER_REGISTRY}/library/vllm-base:0.35.0rc1.dev559-5799338f2-cuda13.0-py3.12
+FROM ${CONTAINER_REGISTRY}/library/vllm-base:0.35.0rc1.dev559-5799338f2-cu130-py3.12
 
 # Copy application code
 COPY server.py .
