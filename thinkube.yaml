@@ -24,6 +24,7 @@ spec:
     container: inference
     driver: per-model-pod
     tier: performance
+    gpu_memory_share: true
 
   containers:
     - name: inference
